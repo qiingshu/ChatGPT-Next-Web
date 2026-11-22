@@ -641,19 +641,7 @@ export function Settings() {
   const updateConfig = config.update;
 
   const updateStore = useUpdateStore();
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const currentVersion = updateStore.formatVersion(updateStore.version);
-  const remoteId = updateStore.formatVersion(updateStore.remoteVersion);
-
-  function checkUpdate(force = false) {
-    setCheckingUpdate(true);
-    updateStore.getLatestVersion(force).then(() => {
-      setCheckingUpdate(false);
-    });
-
-    console.log("[Update] local version ", updateStore.version);
-    console.log("[Update] remote version ", updateStore.remoteVersion);
-  }
 
   const accessStore = useAccessStore();
   const preset = getProviderPreset(accessStore.provider);
@@ -721,7 +709,7 @@ export function Settings() {
   const showUsage = accessStore.isAuthorized();
   useEffect(() => {
     // checks per minutes
-    checkUpdate();
+    void updateStore.getLatestVersion();
     showUsage && checkUsage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1630,13 +1618,7 @@ export function Settings() {
                 <details className={styles["version-details"]}>
                   <summary>{Locale.Settings.LocalizationInfo.Details}</summary>
                   <div className={styles["version-metadata"]}>
-                    <div>{Locale.Settings.LocalizationInfo.Security}: {clientConfig?.customVersion ?? "unknown"}</div>
-                    <div>
-                      {Locale.Settings.LocalizationInfo.Commit}: 
-                      <code className={styles["build-commit"]}>{clientConfig?.commitHash ?? "unknown"}</code>
-                    </div>
-                    <div>{Locale.Settings.LocalizationInfo.Official}: {checkingUpdate ? Locale.Settings.Update.IsChecking : remoteId || Locale.Settings.LocalizationInfo.Unavailable}</div>
-                    <div>{Locale.Settings.LocalizationInfo.Note}</div>
+                    {Locale.Settings.LocalizationInfo.Note}
                   </div>
                 </details>
               </div>

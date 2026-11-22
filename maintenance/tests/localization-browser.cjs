@@ -46,10 +46,7 @@ module.exports = async function localizationBrowser(page, context, base, engine,
       assert.equal((await page.getByTestId("build-version").innerText()).includes("qiingshu-maintenance."), false);
       await details.locator("summary").click();
       assert.equal(await details.locator("summary").innerText(), f["Settings.LocalizationInfo.Details"]);
-      assert.equal(await details.locator("code").innerText(), process.env.GITHUB_SHA);
-      assert.ok((await details.innerText()).includes(f["Settings.LocalizationInfo.Note"]));
-      const code = await details.locator("code").boundingBox();
-      assert.ok(code.x + code.width <= 391 && code.height < 40);
+      assert.equal(await details.locator(":scope > div").innerText(), f["Settings.LocalizationInfo.Note"]);
       await details.locator("summary").click();
       const advanced = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: f["Settings.ProviderSetup.Advanced"] }) });
       assert.equal(await advanced.getAttribute("open"), null);

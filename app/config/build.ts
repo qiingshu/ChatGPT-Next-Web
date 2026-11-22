@@ -10,37 +10,23 @@ export const getBuildConfig = () => {
   const buildMode = process.env.BUILD_MODE ?? "standalone";
   const isApp = !!process.env.BUILD_APP;
   const upstreamBaseVersion = "v2.16.0";
-  const customVersion = "qiingshu-maintenance.20261031-security";
-  // Keep the comparable upstream base separate from our custom build identity.
-  const version = upstreamBaseVersion;
-
-  const commitInfo = (() => {
+  const commitDate = (() => {
     try {
       const childProcess = require("child_process");
-      const commitDate: string = childProcess
+      return childProcess
         .execSync('git log -1 --format="%at000" --date=unix')
         .toString()
         .trim();
-      const commitHash: string = childProcess
-        .execSync('git log --pretty=format:"%H" -n 1')
-        .toString()
-        .trim();
-
-      return { commitDate, commitHash };
-    } catch (e) {
+    } catch {
       console.error("[Build Config] No git or not from git repo.");
-      return {
-        commitDate: "unknown",
-        commitHash: "unknown",
-      };
+      return "unknown";
     }
   })();
 
   return {
-    version,
+    version: upstreamBaseVersion,
     upstreamBaseVersion,
-    customVersion,
-    ...commitInfo,
+    commitDate,
     buildMode,
     isApp,
     template: process.env.DEFAULT_INPUT_TEMPLATE ?? DEFAULT_INPUT_TEMPLATE,

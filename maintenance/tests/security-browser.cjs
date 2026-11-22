@@ -13,14 +13,14 @@ module.exports = async function verifySecurityBrowser(page, context, base) {
   const compactBox = await versionCard.boundingBox();
   assert.ok(compactBox.height < 140, "collapsed version card remains compact on mobile");
   await details.locator("summary").click();
-  const version = await versionCard.innerText();
-  assert.ok(version.includes("Security maintenance ID: qiingshu-maintenance."));
-  assert.ok(version.includes("Official reference version: ") && version.includes("not the complete official v2.16.1"));
-  assert.match(version, /[a-f0-9]{40}/);
-  assert.equal(await versionCard.locator("code").innerText(), process.env.GITHUB_SHA);
-  const codeBox = await versionCard.locator("code").boundingBox();
-  assert.ok(codeBox.x + codeBox.width <= 391, "long commit stays within the mobile card");
-  assert.ok(codeBox.height < 30, "long commit stays on one scrollable line");
+  assert.equal(
+    await details.locator(":scope > div").innerText(),
+    "Includes selective backports, not the complete official v2.16.1 release. Official version information is for reference only.",
+  );
+  const publicConfig = JSON.parse(await page.locator('meta[name="config"]').getAttribute("content"));
+  assert.equal(publicConfig.upstreamBaseVersion, "v2.16.0");
+  assert.equal(Object.hasOwn(publicConfig, "commitHash"), false);
+  assert.equal(Object.hasOwn(publicConfig, "customVersion"), false);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
   await page.screenshot({ path: (process.env.NEXTCHAT_EVIDENCE_DIR || "maintenance/acceptance-results") + "/" + (await page.context().browser().browserType().name()) + "-version-expanded.png", mask: [page.locator("input")], animations: "disabled" });
   await details.locator("summary").click();
@@ -78,5 +78,5 @@ module.exports = async function verifySecurityBrowser(page, context, base) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
   await page.getByRole("button", { name: "Save plugin", exact: true }).click();
   return { remoteSchemaXssPrevented: true, editingSavingAndReload: true, authenticatedFallback: true,
-    mobileSchemaEditor: true, upstreamCustomAndCommitDisplayed: true };
+    mobileSchemaEditor: true, upstreamBaseAndVersionNoteDisplayed: true };
 };
