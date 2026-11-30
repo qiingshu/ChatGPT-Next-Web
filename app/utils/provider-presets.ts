@@ -1,6 +1,7 @@
 import {
   ServiceProvider, ApiPath, OPENAI_BASE_URL, GEMINI_BASE_URL,
   DEEPSEEK_BASE_URL, ANTHROPIC_BASE_URL, MISTRAL_BASE_URL, XAI_BASE_URL,
+  CHATGLM_BASE_URL, SILICONFLOW_BASE_URL,
 } from "../constant";
 
 // These presets are opt-in: never migrate or overwrite a user's saved endpoint/key.
@@ -34,6 +35,16 @@ export const PROVIDER_PRESETS = {
     label: "xAI", model: "grok-4.7", keyField: "xaiApiKey",
     urlField: "xaiUrl", route: ApiPath.XAI, officialUrl: XAI_BASE_URL,
     models: ["grok-4.7"],
+  },
+  [ServiceProvider.SiliconFlow]: {
+    label: "硅基流动", model: "Qwen/Qwen3.5-4B", keyField: "siliconflowApiKey",
+    urlField: "siliconflowUrl", route: ApiPath.SiliconFlow, officialUrl: SILICONFLOW_BASE_URL,
+    models: ["Qwen/Qwen3.5-4B", "Qwen/Qwen3.5-35B-A3B"],
+  },
+  [ServiceProvider.ChatGLM]: {
+    label: "智谱", model: "glm-5.3-flash", keyField: "chatglmApiKey",
+    urlField: "chatglmUrl", route: ApiPath.ChatGLM, officialUrl: CHATGLM_BASE_URL,
+    models: ["glm-5.3-flash", "glm-5.3"],
   },
 } as const;
 

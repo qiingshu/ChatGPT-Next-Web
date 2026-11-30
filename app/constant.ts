@@ -477,6 +477,8 @@ export const VISION_MODEL_REGEXES = [
   /^gemini-(?:3\.5-flash-lite|3\.6-flash)$/,
   /^claude-(?:haiku|sonnet)-5-5$/,
   /^grok-4\.7$/,
+  /^glm-5\.3-flash$/,
+  /^Qwen\/Qwen3\.5-(?:4B|35B-A3B)$/,
   /^mistral-large-4-0$/,
   /vision/,
   /gpt-4o/,
@@ -655,6 +657,8 @@ const xAIModes = [
 ];
 
 const chatglmModels = [
+  "glm-5.3-flash",
+  "glm-5.3",
   "glm-4-plus",
   "glm-4-0520",
   "glm-4",
@@ -675,6 +679,8 @@ const chatglmModels = [
 ];
 
 const siliconflowModels = [
+  "Qwen/Qwen3.5-4B",
+  "Qwen/Qwen3.5-35B-A3B",
   "Qwen/Qwen2.5-7B-Instruct",
   "Qwen/Qwen2.5-72B-Instruct",
   "deepseek-ai/DeepSeek-R1",

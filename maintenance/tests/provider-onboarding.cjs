@@ -17,6 +17,8 @@ const presets = [
   { provider: "Mistral", label: "Mistral", path: "mistral", model: "mistral-small-latest", field: "mistral", header: "authorization" },
   { provider: "Anthropic", label: "Claude", path: "anthropic", model: "claude-haiku-5-5", field: "anthropic", header: "x-api-key" },
   { provider: "XAI", label: "xAI", path: "xai", model: "grok-4.7", field: "xai", header: "authorization" },
+  { provider: "SiliconFlow", label: "硅基流动", path: "siliconflow", model: "Qwen/Qwen3.5-4B", field: "siliconflow", header: "authorization", image: true },
+  { provider: "ChatGLM", label: "智谱", path: "chatglm", model: "glm-5.3-flash", field: "chatglm", header: "authorization", image: true },
   { provider: "OpenAI", label: "OpenAI", path: "openai", model: "gpt-5.4-mini", field: "openai", header: "authorization" },
 ];
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -97,6 +99,10 @@ async function run(engine) {
       const text = "Mock " + active.label + " reply";
       if (streaming) {
         streamCalls++;
+        if (active.image && !secondTurn && mode === "success") {
+          const last = payload.messages.at(-1);
+          assert.ok(last.content.some(part => part.type === "image_url" && part.image_url.url.startsWith("data:image/jpeg")), "the provider receives the selected image");
+        }
         if (secondTurn) assert.ok(JSON.stringify(payload).includes(text), "previous assistant turn must remain in context");
         let chunks;
         if (active.provider === "Google") chunks = [
@@ -138,6 +144,7 @@ async function run(engine) {
     assert.deepEqual(modelOptions, [
       ...presets.map(preset => preset.model + "@" + preset.provider),
       "gemini-3.6-flash@Google", "deepseek-v4-pro@DeepSeek", "claude-sonnet-5-5@Anthropic", "mistral-large-4-0@Mistral",
+      "Qwen/Qwen3.5-35B-A3B@SiliconFlow", "glm-5.3@ChatGLM",
     ].sort());
     for (const [file, count] of [["prompts.json", 6], ["masks.json", 5]]) {
       const response = await context.request.get(base + "/" + file);
@@ -210,6 +217,10 @@ async function run(engine) {
         await input.dispatchEvent("keydown", { key: "Enter", keyCode: 229, isComposing: true, bubbles: true });
         await delay(200);
         assert.equal(streamCalls, oldCalls, "IME Enter must not submit");
+      }
+      if (preset.image) {
+        await picker.setInputFiles(fixture);
+        await previews.first().waitFor();
       }
       await input.fill("Hi"); await input.press("Enter");
       await page.getByText("Mock " + preset.label + " reply", { exact: true }).last().waitFor({ timeout: 15000 });
