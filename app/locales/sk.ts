@@ -84,6 +84,7 @@ const sk: LocaleType = {
       Settings: "Nastavenia",
     
       "UploadImage": "Obrázky",
+      UploadImageFailed: "Obrázok sa nepodarilo načítať. Skúste súbor JPEG alebo PNG.",
     },
     Rename: "Premenovať Chat",
     Typing: "Písanie…",

@@ -77,7 +77,7 @@ import {
   showPlugins,
 } from "../utils";
 
-import { uploadImage as uploadImageRemote } from "@/app/utils/chat";
+import { compressImage } from "@/app/utils/chat";
 
 import dynamic from "next/dynamic";
 
@@ -1034,6 +1034,8 @@ function ChatContent() {
   const navigate = useNavigate();
   const [attachImages, setAttachImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const processingImages = useRef(false);
 
   // prompt hints
   const promptStore = usePromptStore();
@@ -1104,7 +1106,7 @@ function ChatContent() {
   };
 
   const doSubmit = (userInput: string) => {
-    if (userInput.trim() === "" && isEmpty(attachImages)) return;
+    if (processingImages.current || (userInput.trim() === "" && isEmpty(attachImages))) return;
     const matchCommand = chatCommands.match(userInput);
     if (matchCommand.matched) {
       setUserInput("");
@@ -1510,92 +1512,52 @@ function ChatContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePaste = useCallback(
-    async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-      const currentModel = chatStore.currentSession().mask.modelConfig.model;
-      if (!isVisionModel(currentModel)) {
-        return;
-      }
-      const items = (event.clipboardData || window.clipboardData).items;
-      for (const item of items) {
-        if (item.kind === "file" && item.type.startsWith("image/")) {
-          event.preventDefault();
-          const file = item.getAsFile();
-          if (file) {
-            const images: string[] = [];
-            images.push(...attachImages);
-            images.push(
-              ...(await new Promise<string[]>((res, rej) => {
-                setUploading(true);
-                const imagesData: string[] = [];
-                uploadImageRemote(file)
-                  .then((dataUrl) => {
-                    imagesData.push(dataUrl);
-                    setUploading(false);
-                    res(imagesData);
-                  })
-                  .catch((e) => {
-                    setUploading(false);
-                    rej(e);
-                  });
-              })),
-            );
-            const imagesLength = images.length;
+  async function attachImageFiles(files: File[]) {
+    const remaining = 3 - attachImages.length;
+    if (processingImages.current || remaining <= 0 || files.length === 0) return;
 
-            if (imagesLength > 3) {
-              images.splice(3, imagesLength - 3);
-            }
-            setAttachImages(images);
-          }
+    const sessionId = session.id;
+    processingImages.current = true;
+    setUploading(true);
+    try {
+      const previews: string[] = [];
+      let failed = false;
+      // Decode one photo at a time to limit memory use on mobile browsers.
+      for (const file of files.slice(0, remaining)) {
+        try {
+          previews.push(await compressImage(file, 256 * 1024));
+        } catch {
+          failed = true;
         }
       }
-    },
-    [attachImages, chatStore],
-  );
+      const activeSession = useChatStore.getState().currentSession();
+      if (activeSession.id !== sessionId || !isVisionModel(activeSession.mask.modelConfig.model)) return;
 
-  async function uploadImage() {
-    const images: string[] = [];
-    images.push(...attachImages);
-
-    images.push(
-      ...(await new Promise<string[]>((res, rej) => {
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.accept =
-          "image/png, image/jpeg, image/webp, image/heic, image/heif";
-        fileInput.multiple = true;
-        fileInput.onchange = (event: any) => {
-          setUploading(true);
-          const files = event.target.files;
-          const imagesData: string[] = [];
-          for (let i = 0; i < files.length; i++) {
-            const file = event.target.files[i];
-            uploadImageRemote(file)
-              .then((dataUrl) => {
-                imagesData.push(dataUrl);
-                if (
-                  imagesData.length === 3 ||
-                  imagesData.length === files.length
-                ) {
-                  setUploading(false);
-                  res(imagesData);
-                }
-              })
-              .catch((e) => {
-                setUploading(false);
-                rej(e);
-              });
-          }
-        };
-        fileInput.click();
-      })),
-    );
-
-    const imagesLength = images.length;
-    if (imagesLength > 3) {
-      images.splice(3, imagesLength - 3);
+      setAttachImages((images) => [...images, ...previews].slice(0, 3));
+      if (failed) {
+        showToast(Locale.Chat.InputActions.UploadImageFailed);
+      }
+    } finally {
+      processingImages.current = false;
+      setUploading(false);
     }
-    setAttachImages(images);
+  }
+
+  function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const currentModel = chatStore.currentSession().mask.modelConfig.model;
+    if (!isVisionModel(currentModel)) return;
+    const files = Array.from(event.clipboardData.files).filter((file) =>
+      file.type.startsWith("image/"),
+    );
+    if (files.length === 0) return;
+    event.preventDefault();
+    void attachImageFiles(files);
+  }
+
+  function uploadImage() {
+    if (!processingImages.current && attachImages.length < 3) {
+      imageInputRef.current?.click();
+    }
   }
 
   // 快捷键 shortcut keys
@@ -2041,6 +2003,19 @@ function ChatContent() {
                 })}
             </div>
             <div className={styles["chat-input-panel"]}>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif"
+                multiple
+                hidden
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  const files = Array.from(input.files ?? []);
+                  input.value = "";
+                  void attachImageFiles(files);
+                }}
+              />
               <PromptHints
                 prompts={promptHints}
                 onPromptSelect={onPromptSelect}

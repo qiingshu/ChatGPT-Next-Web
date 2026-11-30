@@ -82,6 +82,7 @@ const id: LocaleType = {
       Clear: "Hapus Obrolan",
       Settings: "Pengaturan Obrolan",
       UploadImage: "Unggah Gambar",
+      UploadImageFailed: "Gambar tidak dapat dibaca. Coba gunakan JPEG atau PNG.",
     },
     Rename: "Ganti Nama Obrolan",
     Typing: "Sedang Mengetik…",

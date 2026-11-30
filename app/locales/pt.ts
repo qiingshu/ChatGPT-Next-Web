@@ -83,6 +83,7 @@ const pt: LocaleType = {
       Settings: "Configurações",
     
       "UploadImage": "Imagens",
+      UploadImageFailed: "Não foi possível ler uma imagem. Experimente um ficheiro JPEG ou PNG.",
     },
     Rename: "Renomear Chat",
     Typing: "Digitando…",

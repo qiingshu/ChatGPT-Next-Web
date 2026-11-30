@@ -82,6 +82,7 @@ const tr: LocaleType = {
       Clear: "Sohbeti temizle",
       Settings: "Sohbet ayarları",
       UploadImage: "Resim yükle",
+      UploadImageFailed: "Bir resim okunamadı. JPEG veya PNG dosyası deneyin.",
     },
     Rename: "Sohbeti yeniden adlandır",
     Typing: "Yazıyor…",

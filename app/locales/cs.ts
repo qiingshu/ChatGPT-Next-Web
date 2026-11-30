@@ -82,6 +82,7 @@ const cs: LocaleType = {
       Clear: "Vymazat konverzaci",
       Settings: "Nastavení konverzace",
       UploadImage: "Nahrát obrázek",
+      UploadImageFailed: "Obrázek se nepodařilo načíst. Zkuste soubor JPEG nebo PNG.",
     },
     Rename: "Přejmenovat konverzaci",
     Typing: "Píše se…",

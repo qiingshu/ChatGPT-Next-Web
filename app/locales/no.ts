@@ -84,6 +84,7 @@ const no: LocaleType = {
       Clear: "Rydd samtale",
       Settings: "Samtaleinnstillinger",
       UploadImage: "Last opp bilde",
+      UploadImageFailed: "Et bilde kunne ikke leses. Prøv en JPEG- eller PNG-fil.",
     },
     Rename: "Gi nytt navn til samtale",
     Typing: "Skriver…",

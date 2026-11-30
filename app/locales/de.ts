@@ -83,6 +83,7 @@ const de: LocaleType = {
       Clear: "Chat löschen",
       Settings: "Gesprächseinstellungen",
       UploadImage: "Bild hochladen",
+      UploadImageFailed: "Ein Bild konnte nicht gelesen werden. Versuche es mit JPEG oder PNG.",
     },
     Rename: "Gespräch umbenennen",
     Typing: "Tippt…",

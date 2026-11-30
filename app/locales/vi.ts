@@ -82,6 +82,7 @@ const vi: LocaleType = {
       Clear: "Xóa cuộc trò chuyện",
       Settings: "Cài đặt trò chuyện",
       UploadImage: "Tải lên hình ảnh",
+      UploadImageFailed: "Không đọc được hình ảnh. Hãy thử tệp JPEG hoặc PNG.",
     },
     Rename: "Đổi tên cuộc trò chuyện",
     Typing: "Đang nhập…",

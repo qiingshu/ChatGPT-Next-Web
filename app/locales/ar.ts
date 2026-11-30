@@ -82,6 +82,7 @@ const ar: LocaleType = {
       Clear: "مسح الدردشة",
       Settings: "إعدادات الدردشة",
       UploadImage: "تحميل صورة",
+      UploadImageFailed: "تعذّرت قراءة إحدى الصور. جرّب صورة بتنسيق JPEG أو PNG.",
     },
     Rename: "إعادة تسمية الدردشة",
     Typing: "يكتب…",

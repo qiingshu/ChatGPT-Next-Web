@@ -82,6 +82,7 @@ const ru: LocaleType = {
       Clear: "Очистить чат",
       Settings: "Настройки чата",
       UploadImage: "Загрузить изображение",
+      UploadImageFailed: "Не удалось прочитать изображение. Попробуйте файл JPEG или PNG.",
     },
     Rename: "Переименовать чат",
     Typing: "Печатает…",

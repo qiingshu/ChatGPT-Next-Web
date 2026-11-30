@@ -84,6 +84,7 @@ const es: LocaleType = {
       Clear: "Limpiar chat",
       Settings: "Configuración de conversación",
       UploadImage: "Subir imagen",
+      UploadImageFailed: "No se pudo leer una imagen. Prueba con un archivo JPEG o PNG.",
     },
     Rename: "Renombrar conversación",
     Typing: "Escribiendo…",

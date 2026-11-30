@@ -80,6 +80,7 @@ const da: LocaleType = {
       Clear: "Ryd kontekst",
       Settings: "Indstillinger",
       UploadImage: "Upload billeder",
+      UploadImageFailed: "Et billede kunne ikke læses. Prøv en JPEG- eller PNG-fil.",
     },
     Rename: "Omdøb chat",
     Typing: "Skriver…",

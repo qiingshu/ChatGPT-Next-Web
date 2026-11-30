@@ -13,62 +13,59 @@ import {
 import { prettyObject } from "./format";
 import { fetch as tauriFetch } from "./stream";
 
-export function compressImage(file: Blob, maxSize: number): Promise<string> {
+function decodeImage(file: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (readerEvent: any) => {
-      const image = new Image();
-      image.onload = () => {
-        let canvas = document.createElement("canvas");
-        let ctx = canvas.getContext("2d");
-        let width = image.width;
-        let height = image.height;
-        let quality = 0.9;
-        let dataUrl;
-
-        do {
-          canvas.width = width;
-          canvas.height = height;
-          ctx?.clearRect(0, 0, canvas.width, canvas.height);
-          ctx?.drawImage(image, 0, 0, width, height);
-          dataUrl = canvas.toDataURL("image/jpeg", quality);
-
-          if (dataUrl.length < maxSize) break;
-
-          if (quality > 0.5) {
-            // Prioritize quality reduction
-            quality -= 0.1;
-          } else {
-            // Then reduce the size
-            width *= 0.9;
-            height *= 0.9;
-          }
-        } while (dataUrl.length > maxSize);
-
-        resolve(dataUrl);
-      };
-      image.onerror = reject;
-      image.src = readerEvent.target.result;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
     };
-    reader.onerror = reject;
-
-    if (file.type.includes("heic")) {
-      try {
-        const heic2any = require("heic2any");
-        heic2any({ blob: file, toType: "image/jpeg" })
-          .then((blob: Blob) => {
-            reader.readAsDataURL(blob);
-          })
-          .catch((e: any) => {
-            reject(e);
-          });
-      } catch (e) {
-        reject(e);
-      }
-    }
-
-    reader.readAsDataURL(file);
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not decode image"));
+    };
+    image.src = url;
   });
+}
+
+export async function compressImage(file: Blob, maxSize: number): Promise<string> {
+  const filename = "name" in file ? String(file.name) : "";
+  const isHeif = /heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(filename);
+  const image = await decodeImage(file).catch(async (error) => {
+    if (!isHeif) throw error;
+    const { default: heic2any } = await import("heic2any");
+    const converted = await heic2any({ blob: file, toType: "image/jpeg" });
+    return decodeImage(Array.isArray(converted) ? converted[0] : converted);
+  });
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context || !image.naturalWidth || !image.naturalHeight) {
+    throw new Error("Could not prepare image preview");
+  }
+
+  const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+  let width = Math.max(1, Math.round(image.naturalWidth * scale));
+  let height = Math.max(1, Math.round(image.naturalHeight * scale));
+  let quality = 0.9;
+
+  while (true) {
+    canvas.width = width;
+    canvas.height = height;
+    context.drawImage(image, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    if (dataUrl === "data:,") throw new Error("Could not encode image");
+    if (dataUrl.length <= maxSize) return dataUrl;
+
+    if (quality > 0.5) {
+      quality -= 0.1;
+    } else {
+      if (width === 1 && height === 1) throw new Error("Image exceeds size limit");
+      width = Math.max(1, Math.floor(width * 0.9));
+      height = Math.max(1, Math.floor(height * 0.9));
+    }
+  }
 }
 
 export async function preProcessImageContentBase(

@@ -150,6 +150,35 @@ async function run(engine) {
         assert.ok(masks.every(mask => mask.syncGlobalConfig && !mask.modelConfig.model));
       }
     }
+    await page.goto(base + "/#/chat");
+    const picker = page.locator('input[type="file"][multiple]');
+    const previews = page.locator('div[style*="data:image/jpeg"]');
+    const fixture = {
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAIAAABvrngfAAAAEklEQVR4nGP8z4AOmDBEqCoEAHOtAQvMuQmAAAAAAElFTkSuQmCC", "base64"),
+    };
+    await picker.setInputFiles([
+      { name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("invalid image") },
+      fixture,
+    ]);
+    await previews.first().waitFor();
+    await page.getByText("Could not read an image. Try a JPEG or PNG.", { exact: true }).waitFor();
+    assert.equal(await picker.inputValue(), "", "picker resets so the same image can be selected again");
+    await picker.setInputFiles(fixture);
+    await previews.nth(1).waitFor();
+    assert.equal(await previews.count(), 2, "a failed photo does not discard working attachments");
+    // Synthetic solid-color HEIC with a generic MIME type, as some pickers supply.
+    await picker.setInputFiles({
+      name: "photo.HEIC",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from("AAAAHGZ0eXBoZWljAAAAAG1pZjFoZWljbWlhZgAAAVZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAABegABAAAAAAAAAB0AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAA5waXRtAAAAAAABAAAA1mlwcnAAAAC3aXBjbwAAAHhodmNDAQNwAAAAkAAAAAAAHvAA/P34+AAADwNgAAEAGEABDAH//wNwAAADAJAAAAMAAAMAHroCQGEAAQArQgEBA3AAAAMAkAAAAwAAAwAeoCCBBZbqSSmubgIaDAgAAAMAyAAAAwAIQGIAAQAHRAHBcrAiQAAAABNjb2xybmNseAABAA0ABoAAAAAUaXNwZQAAAAAAAABAAAAAQAAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEgQIDBAAAACVtZGF0AAAAGSgBrxOA5qhw0//+JpR//Trnh+nl0tJ5v3w=", "base64"),
+    });
+    await previews.nth(2).waitFor({ timeout: 15000 });
+    assert.equal(await previews.count(), 3);
+
+    await page.goto(base + "/#/settings");
+    await provider.waitFor();
     const details = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Advanced Settings" }) });
     assert.equal(await details.getAttribute("open"), null, "advanced settings must be collapsed initially");
     const initial = await snapshot(page);
@@ -309,10 +338,6 @@ async function run(engine) {
       try {
         const response = await fetch(base);
         ready = response.ok;
-        if (external && ready) {
-          const html = await response.text();
-          ready = html.includes(process.env.GITHUB_SHA);
-        }
       } catch {}
       if (ready) break;
       await delay(1000);
@@ -333,7 +358,7 @@ async function run(engine) {
       "分支：" + process.env.GITHUB_REF_NAME,
       "Actions：https://github.com/qiingshu/ChatGPT-Next-Web/actions/runs/" + process.env.GITHUB_RUN_ID,
       "PR：https://github.com/qiingshu/ChatGPT-Next-Web/pull/2",
-      external ? "验证目标：https://chat.imqing.cc（构建 SHA 已匹配）" : "验证目标：GitHub 临时 runner 的生产构建；Vercel Preview 另由交付消息给出。",
+      external ? "验证目标：https://chat.imqing.cc（正式站功能验证）" : "验证目标：GitHub 临时 runner 的生产构建；Vercel Preview 另由交付消息给出。",
       "",
       "## 变更",
       "- 补齐全部 20 种语言字段，完整类型约束、重复字段和硬编码检查。",

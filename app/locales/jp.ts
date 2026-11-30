@@ -82,6 +82,7 @@ const jp: LocaleType = {
       Clear: "チャットをクリア",
       Settings: "チャット設定",
       UploadImage: "画像をアップロード",
+      UploadImageFailed: "画像を読み込めませんでした。JPEG または PNG をお試しください。",
     },
     Rename: "チャットの名前を変更",
     Typing: "入力中…",

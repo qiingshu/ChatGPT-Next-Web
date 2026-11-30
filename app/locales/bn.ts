@@ -82,6 +82,7 @@ const bn: LocaleType = {
       Clear: "চ্যাট পরিষ্কার করুন",
       Settings: "চ্যাট সেটিংস",
       UploadImage: "চিত্র আপলোড করুন",
+      UploadImageFailed: "একটি ছবি পড়া যায়নি। JPEG বা PNG ছবি দিয়ে চেষ্টা করুন।",
     },
     Rename: "চ্যাট নাম পরিবর্তন করুন",
     Typing: "লিখছে…",

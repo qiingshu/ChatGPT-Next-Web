@@ -83,6 +83,7 @@ const it: LocaleType = {
       Clear: "Pulisci chat",
       Settings: "Impostazioni conversazione",
       UploadImage: "Carica immagine",
+      UploadImageFailed: "Impossibile leggere un’immagine. Prova un file JPEG o PNG.",
     },
     Rename: "Rinomina conversazione",
     Typing: "Digitazione in corso…",

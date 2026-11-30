@@ -80,6 +80,7 @@ const en: LocaleType = {
       Clear: "Clear Context",
       Settings: "Settings",
       UploadImage: "Upload Images",
+      UploadImageFailed: "Could not read an image. Try a JPEG or PNG.",
     },
     Rename: "Rename Chat",
     Typing: "Typing…",

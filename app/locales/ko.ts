@@ -82,6 +82,7 @@ const ko: LocaleType = {
       Clear: "채팅 지우기",
       Settings: "채팅 설정",
       UploadImage: "이미지 업로드",
+      UploadImageFailed: "이미지를 읽을 수 없습니다. JPEG 또는 PNG로 다시 시도하세요.",
     },
     Rename: "채팅 이름 변경",
     Typing: "입력 중…",

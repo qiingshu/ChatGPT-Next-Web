@@ -83,6 +83,7 @@ const fr: LocaleType = {
       Clear: "Effacer la discussion",
       Settings: "Paramètres de la discussion",
       UploadImage: "Télécharger une image",
+      UploadImageFailed: "Impossible de lire une image. Essayez un fichier JPEG ou PNG.",
     },
     Rename: "Renommer la discussion",
     Typing: "En train d'écrire…",
