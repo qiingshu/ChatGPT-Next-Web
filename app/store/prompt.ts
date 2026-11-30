@@ -156,33 +156,24 @@ export const usePromptStore = createPersistStore(
 
       type PromptList = Array<[string, string]>;
 
-      fetch(PROMPT_URL)
+      fetch(PROMPT_URL, { cache: "no-cache" })
         .then((res) => res.json())
         .then((res) => {
-          let fetchPrompts = [res.en, res.tw, res.cn];
-          if (getLang() === "cn") {
-            fetchPrompts = fetchPrompts.reverse();
-          }
-          const builtinPrompts = fetchPrompts.map((promptList: PromptList) => {
-            return promptList.map(
-              ([title, content]) =>
-                ({
-                  id: nanoid(),
-                  title,
-                  content,
-                  createdAt: Date.now(),
-                }) as Prompt,
-            );
-          });
-
-          const userPrompts = usePromptStore.getState().getUserPrompts() ?? [];
-
-          const allPromptsForSearch = builtinPrompts
-            .reduce((pre, cur) => pre.concat(cur), [])
-            .filter((v) => !!v.title && !!v.content);
-          SearchService.count.builtin =
-            res.en.length + res.cn.length + res.tw.length;
-          SearchService.init(allPromptsForSearch, userPrompts);
+          const lang = getLang();
+          const promptList: PromptList = res[lang === "cn" || lang === "tw" ? lang : "en"];
+          const builtinPrompts = promptList.map(([title, content]) => ({
+            id: nanoid(),
+            title,
+            content,
+            createdAt: Date.now(),
+          }));
+          const userPrompts = usePromptStore.getState().getUserPrompts();
+          SearchService.count.builtin = builtinPrompts.length;
+          SearchService.init(builtinPrompts, userPrompts);
+        })
+        .catch((error) => {
+          console.error("[Fetch] failed to fetch prompts", error);
+          SearchService.init([], usePromptStore.getState().getUserPrompts());
         });
     },
   },

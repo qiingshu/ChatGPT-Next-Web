@@ -47,7 +47,7 @@ import {
 import { Updater } from "../typing";
 import { ModelConfigList } from "./model-config";
 import { FileName, Path } from "../constant";
-import { BUILTIN_MASK_STORE } from "../masks";
+import { useBuiltinMasks } from "../masks";
 import {
   DragDropContext,
   Droppable,
@@ -443,34 +443,22 @@ export function MaskPage() {
   const navigate = useNavigate();
 
   const maskStore = useMaskStore();
+  const builtinMasks = useBuiltinMasks();
   const chatStore = useChatStore();
 
   const filterLang = maskStore.language;
 
   const allMasks = maskStore
-    .getAll()
+    .getAll(builtinMasks, filterLang)
     .filter((m) => !filterLang || m.lang === filterLang);
 
-  const [searchMasks, setSearchMasks] = useState<Mask[]>([]);
   const [searchText, setSearchText] = useState("");
-  const masks = searchText.length > 0 ? searchMasks : allMasks;
-
-  // refactored already, now it accurate
-  const onSearch = (text: string) => {
-    setSearchText(text);
-    if (text.length > 0) {
-      const result = allMasks.filter((m) =>
-        m.name.toLowerCase().includes(text.toLowerCase()),
-      );
-      setSearchMasks(result);
-    } else {
-      setSearchMasks(allMasks);
-    }
-  };
+  const search = searchText.trim().toLowerCase();
+  const masks = allMasks.filter((mask) => mask.name.toLowerCase().includes(search));
 
   const [editingMaskId, setEditingMaskId] = useState<string | undefined>();
   const editingMask =
-    maskStore.get(editingMaskId) ?? BUILTIN_MASK_STORE.get(editingMaskId);
+    allMasks.find((mask) => mask.id === editingMaskId);
   const closeMaskModal = () => setEditingMaskId(undefined);
 
   const downloadAll = () => {
@@ -544,7 +532,7 @@ export function MaskPage() {
               className={styles["search-bar"]}
               placeholder={Locale.Mask.Page.Search}
               autoFocus
-              onInput={(e) => onSearch(e.currentTarget.value)}
+              onChange={(e) => setSearchText(e.currentTarget.value)}
             />
             <Select
               className={styles["mask-filter-lang"]}

@@ -32,7 +32,7 @@ import {
   showToast,
 } from "./ui-lib";
 import { getClientApi } from "../client/api";
-import { getProviderPreset } from "../utils/provider-presets";
+import { CHAT_PROVIDERS, getProviderPreset } from "../utils/provider-presets";
 import { formatApiError } from "../utils/api-error";
 import { ModelConfigList } from "./model-config";
 
@@ -1869,7 +1869,8 @@ export function Settings() {
                     disabled={testingModel}
                     onChange={(e) => selectProvider(e.currentTarget.value as ServiceProvider)}
                   >
-                    {Object.values(ServiceProvider).map((provider) => (
+                    {!preset && <option value={accessStore.provider} disabled hidden>{accessStore.provider}</option>}
+                    {CHAT_PROVIDERS.map((provider) => (
                       <option value={provider} key={provider}>
                         {getProviderPreset(provider)?.label ?? provider}
                       </option>

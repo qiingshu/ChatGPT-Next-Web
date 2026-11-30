@@ -417,9 +417,9 @@ You are an AI assistant with access to system tools. Your role is to help users 
    
 `;
 
-export const SUMMARIZE_MODEL = "gpt-4o-mini";
-export const GEMINI_SUMMARIZE_MODEL = "gemini-pro";
-export const DEEPSEEK_SUMMARIZE_MODEL = "deepseek-chat";
+export const SUMMARIZE_MODEL = "gpt-5.4-mini";
+export const GEMINI_SUMMARIZE_MODEL = "gemini-3.5-flash-lite";
+export const DEEPSEEK_SUMMARIZE_MODEL = "deepseek-flash";
 
 export const KnowledgeCutOffDate: Record<string, string> = {
   default: "2021-09",
@@ -474,8 +474,10 @@ export const DEFAULT_TTS_VOICES = [
 
 export const VISION_MODEL_REGEXES = [
   /^gpt-5\.4-mini$/,
-  /^gemini-3\.5-flash-lite$/,
-  /^claude-haiku-5-5$/,
+  /^gemini-(?:3\.5-flash-lite|3\.6-flash)$/,
+  /^claude-(?:haiku|sonnet)-5-5$/,
+  /^grok-4\.7$/,
+  /^mistral-large-4-0$/,
   /vision/,
   /gpt-4o/,
   /gpt-4\.1/,
@@ -537,6 +539,7 @@ const openaiModels = [
 
 const googleModels = [
   "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
   "gemini-1.0-pro", // Deprecated on 2/15/2025
   "gemini-1.5-pro-latest",
   "gemini-1.5-pro",
@@ -564,6 +567,7 @@ const googleModels = [
 
 const anthropicModels = [
   "claude-haiku-5-5",
+  "claude-sonnet-5-5",
   "claude-instant-1.2",
   "claude-2.0",
   "claude-2.1",
@@ -636,9 +640,10 @@ const iflytekModels = [
   "4.0Ultra",
 ];
 
-const deepseekModels = ["deepseek-flash", "deepseek-chat", "deepseek-coder", "deepseek-reasoner"];
+const deepseekModels = ["deepseek-flash", "deepseek-v4-pro", "deepseek-chat", "deepseek-coder", "deepseek-reasoner"];
 
 const xAIModes = [
+  "grok-4.7",
   "grok-beta",
   "grok-2",
   "grok-2-1212",
@@ -820,7 +825,7 @@ export const DEFAULT_MODELS = [
       sorted: 12,
     },
   })),
-  ...["mistral-small-latest", "mistral-large-latest"].map((name) => ({
+  ...["mistral-small-latest", "mistral-large-4-0", "mistral-large-latest"].map((name) => ({
     name,
     available: true,
     sorted: seq++,

@@ -1,4 +1,4 @@
-import { BUILTIN_MASKS } from "../masks";
+import type { BuiltinMask } from "../masks/typing";
 import { getLang, Lang } from "../locales";
 import { DEFAULT_TOPIC, ChatMessage } from "./chat";
 import { ModelConfig, useAppConfig } from "./config";
@@ -85,13 +85,15 @@ export const useMaskStore = createPersistStore(
     get(id?: string) {
       return get().masks[id ?? 1145141919810];
     },
-    getAll() {
+    getAll(builtinMasks: readonly BuiltinMask[], language?: Lang) {
       const userMasks = Object.values(get().masks).sort(
         (a, b) => b.createdAt - a.createdAt,
       );
       const config = useAppConfig.getState();
       if (config.hideBuiltinMasks) return userMasks;
-      const buildinMasks = BUILTIN_MASKS.map(
+      const lang = language ?? getLang();
+      const builtinLanguage = lang === "cn" || lang === "tw" ? lang : "en";
+      const localizedMasks = builtinMasks.filter((mask) => mask.lang === builtinLanguage).map(
         (m) =>
           ({
             ...m,
@@ -101,7 +103,7 @@ export const useMaskStore = createPersistStore(
             },
           }) as Mask,
       );
-      return userMasks.concat(buildinMasks);
+      return userMasks.concat(localizedMasks);
     },
     search(text: string) {
       return Object.values(get().masks);

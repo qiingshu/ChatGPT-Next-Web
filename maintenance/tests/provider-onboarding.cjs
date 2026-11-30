@@ -16,6 +16,7 @@ const presets = [
   { provider: "Google", label: "Gemini", path: "google", model: "gemini-3.5-flash-lite", field: "google", header: "x-goog-api-key" },
   { provider: "Mistral", label: "Mistral", path: "mistral", model: "mistral-small-latest", field: "mistral", header: "authorization" },
   { provider: "Anthropic", label: "Claude", path: "anthropic", model: "claude-haiku-5-5", field: "anthropic", header: "x-api-key" },
+  { provider: "XAI", label: "xAI", path: "xai", model: "grok-4.7", field: "xai", header: "authorization" },
   { provider: "OpenAI", label: "OpenAI", path: "openai", model: "gpt-5.4-mini", field: "openai", header: "authorization" },
 ];
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -129,6 +130,26 @@ async function run(engine) {
     await page.goto(base + "/#/settings", { waitUntil: "domcontentloaded" });
     const provider = page.getByLabel("Provider", { exact: true });
     await provider.waitFor({ timeout: 60000 });
+    assert.deepEqual(
+      await provider.locator("option:not([hidden])").evaluateAll(options => options.map(option => option.value).sort()),
+      presets.map(preset => preset.provider).sort(),
+    );
+    const modelOptions = await page.getByLabel("Model", { exact: true }).locator("option:not([hidden])").evaluateAll(options => options.map(option => option.value).sort());
+    assert.deepEqual(modelOptions, [
+      ...presets.map(preset => preset.model + "@" + preset.provider),
+      "gemini-3.6-flash@Google", "deepseek-v4-pro@DeepSeek", "claude-sonnet-5-5@Anthropic", "mistral-large-4-0@Mistral",
+    ].sort());
+    for (const [file, count] of [["prompts.json", 6], ["masks.json", 5]]) {
+      const response = await context.request.get(base + "/" + file);
+      assert.ok(response.ok(), file + " should be available");
+      const catalog = await response.json();
+      for (const lang of ["cn", "tw", "en"]) assert.equal(catalog[lang].length, count);
+      if (file === "masks.json") {
+        const masks = Object.values(catalog).flat();
+        assert.equal(new Set(masks.map(mask => mask.id)).size, masks.length);
+        assert.ok(masks.every(mask => mask.syncGlobalConfig && !mask.modelConfig.model));
+      }
+    }
     const details = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Advanced Settings" }) });
     assert.equal(await details.getAttribute("open"), null, "advanced settings must be collapsed initially");
     const initial = await snapshot(page);

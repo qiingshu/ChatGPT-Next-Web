@@ -14,12 +14,16 @@ export function ModelConfigList(props: {
   updateConfig: (updater: (config: ModelConfig) => void) => void;
 }) {
   const allModels = useAllModels();
+  const availableModels = allModels.filter((v) => v.available);
   const groupModels = groupBy(
-    allModels.filter((v) => v.available),
+    availableModels,
     "provider.providerName",
   );
   const value = `${props.modelConfig.model}@${props.modelConfig?.providerName}`;
   const compressModelValue = `${props.modelConfig.compressModel}@${props.modelConfig?.compressProviderName}`;
+
+  const hasModel = (selected: string) =>
+    availableModels.some((model) => `${model.name}@${model.provider?.providerName}` === selected);
 
   return (
     <>
@@ -38,6 +42,9 @@ export function ModelConfigList(props: {
             });
           }}
         >
+          {!hasModel(value) && (
+            <option value={value} disabled hidden>{props.modelConfig.model}</option>
+          )}
           {Object.keys(groupModels).map((providerName, index) => (
             <optgroup label={providerName} key={index}>
               {groupModels[providerName].map((v, i) => (
@@ -259,9 +266,10 @@ export function ModelConfigList(props: {
             });
           }}
         >
-          {allModels
-            .filter((v) => v.available)
-            .map((v, i) => (
+          {!hasModel(compressModelValue) && (
+            <option value={compressModelValue} disabled hidden>{props.modelConfig.compressModel}</option>
+          )}
+          {availableModels.map((v, i) => (
               <option value={`${v.name}@${v.provider?.providerName}`} key={i}>
                 {v.displayName}({v.provider?.providerName})
               </option>
