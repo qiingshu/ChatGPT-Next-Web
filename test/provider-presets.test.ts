@@ -1,14 +1,20 @@
 import Locale from "../app/locales";
 import { describe, expect, test } from "@jest/globals";
 import { DEFAULT_MODELS, ServiceProvider, VISION_MODEL_REGEXES } from "../app/constant";
-import { PROVIDER_PRESETS, getProviderPreset } from "../app/utils/provider-presets";
+import { CHAT_PROVIDERS, PROVIDER_PRESETS, getProviderPreset } from "../app/utils/provider-presets";
 import { formatApiError } from "../app/utils/api-error";
 
 describe("official provider presets", () => {
-  test("all five defaults are registered against the correct provider", () => {
-    expect(Object.keys(PROVIDER_PRESETS)).toHaveLength(5);
+  test("the curated providers and each of their models are registered", () => {
+    expect(CHAT_PROVIDERS).toEqual([
+      ServiceProvider.OpenAI, ServiceProvider.Google, ServiceProvider.DeepSeek,
+      ServiceProvider.Anthropic, ServiceProvider.Mistral, ServiceProvider.XAI,
+    ]);
     for (const [provider, preset] of Object.entries(PROVIDER_PRESETS)) {
-      expect(DEFAULT_MODELS.some((m) => m.name === preset.model && m.provider.providerName === provider)).toBe(true);
+      expect(preset.models).toContain(preset.model);
+      for (const model of preset.models) {
+        expect(DEFAULT_MODELS.filter((m) => m.name === model && m.provider.providerName === provider)).toHaveLength(1);
+      }
       expect(preset.officialUrl).toMatch(/^https:\/\//);
       expect(preset.route).toMatch(/^\/api\//);
     }
@@ -20,8 +26,8 @@ describe("official provider presets", () => {
     expect(VISION_MODEL_REGEXES.some((regex) => regex.test(model))).toBe(true);
   });
   test("providers have separate persistent key and URL fields", () => {
-    expect(new Set(Object.values(PROVIDER_PRESETS).map((p) => p.keyField)).size).toBe(5);
-    expect(new Set(Object.values(PROVIDER_PRESETS).map((p) => p.urlField)).size).toBe(5);
+    expect(new Set(Object.values(PROVIDER_PRESETS).map((p) => p.keyField)).size).toBe(CHAT_PROVIDERS.length);
+    expect(new Set(Object.values(PROVIDER_PRESETS).map((p) => p.urlField)).size).toBe(CHAT_PROVIDERS.length);
   });
 });
 
