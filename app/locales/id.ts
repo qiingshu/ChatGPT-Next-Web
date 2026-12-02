@@ -977,6 +977,8 @@ const id: LocaleType = {
     "Detail": "Detail",
   },
   "ApiError": {
+    "OutputLimit": "Model mencapai batas keluaran. Sebagian respons tetap tersimpan.",
+    "StreamInterrupted": "Koneksi terputus sebelum respons selesai. Teks yang diterima tetap tersimpan.",
     "Timeout": "Waktu permintaan habis. Coba lagi atau periksa alamat di pengaturan lanjutan.",
     "Quota": "Kuota penyedia tidak cukup. Periksa saldo, pembayaran dan batas penggunaan.",
     "AccessCode": "Kode akses situs tidak valid. Periksa kode Anda.",

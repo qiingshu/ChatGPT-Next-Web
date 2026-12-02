@@ -988,6 +988,8 @@ const es: LocaleType = {
     "Detail": "Detalles",
   },
   "ApiError": {
+    "OutputLimit": "El modelo alcanzó su límite de salida. Se conservó la respuesta parcial.",
+    "StreamInterrupted": "La conexión se cerró antes de completar la respuesta. Se conservó el texto recibido.",
     "Timeout": "Tiempo de espera agotado. Reintenta o comprueba la interfaz en los ajustes avanzados.",
     "Quota": "Cuota del proveedor insuficiente. Comprueba el saldo, la facturación y los límites.",
     "AccessCode": "Código de acceso al sitio no válido. Comprueba tu código.",

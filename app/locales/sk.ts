@@ -970,6 +970,8 @@ const sk: LocaleType = {
     "Detail": "Podrobnosti",
   },
   "ApiError": {
+    "OutputLimit": "Model dosiahol limit výstupu. Čiastočná odpoveď bola zachovaná.",
+    "StreamInterrupted": "Pripojenie sa ukončilo pred dokončením odpovede. Prijatý text bol zachovaný.",
     "Timeout": "Čas požiadavky vypršal. Zopakujte ju alebo skontrolujte adresu v pokročilých nastaveniach.",
     "Quota": "Nedostatočná kvóta poskytovateľa. Skontrolujte zostatok, platby a limity.",
     "AccessCode": "Neplatný prístupový kód stránky. Skontrolujte kód.",

@@ -170,6 +170,26 @@ export function removeImage(imageUrl: string) {
   });
 }
 
+function readStreamEnding(text: string) {
+  const event = JSON.parse(text);
+  const choice =
+    event?.choices?.[0]?.finish_reason ??
+    event?.output?.choices?.[0]?.finish_reason;
+  const candidate = event?.candidates?.[0]?.finishReason;
+  return {
+    ended:
+      (typeof choice === "string" && choice !== "null" && choice.length > 0) ||
+      (typeof candidate === "string" &&
+        candidate !== "FINISH_REASON_UNSPECIFIED" &&
+        candidate.length > 0) ||
+      event?.type === "message_stop",
+    outputLimit:
+      choice === "length" ||
+      candidate === "MAX_TOKENS" ||
+      (event?.type === "message_delta" && event.delta?.stop_reason === "max_tokens"),
+  };
+}
+
 export function stream(
   chatPath: string,
   requestPayload: any,
@@ -306,9 +326,10 @@ export function stream(
   const fail = (error: unknown) => {
     if (finished) return;
     finished = true;
-    options.onError?.(
-      new Error(formatApiError(error)),
-    );
+    if (remainText) {
+      options.onUpdate?.(responseText + remainText, remainText);
+    }
+    options.onError?.(new Error(formatApiError(error)));
     clearTimeout(idleTimeoutId);
     controller.abort();
   };
@@ -323,6 +344,20 @@ export function stream(
     requestPayload: any,
     tools: any,
   ) {
+    let receivedDone = false;
+    let receivedEnding = false;
+    let reachedOutputLimit = false;
+
+    const finishStream = () => {
+      if (reachedOutputLimit) {
+        fail(new Error(Locale.ApiError.OutputLimit));
+      } else if (receivedEnding) {
+        finish();
+      } else if (!finished && !controller.signal.aborted) {
+        fail(new Error(Locale.ApiError.StreamInterrupted));
+      }
+    };
+
     const chatPayload = {
       method: "POST",
       body: JSON.stringify({
@@ -379,9 +414,12 @@ export function stream(
         }
       },
       onmessage(msg) {
+        if (finished || receivedDone) return;
         resetIdleTimeout();
-        if (msg.data === "[DONE]" || finished) {
-          return finish();
+        if (msg.data === "[DONE]") {
+          receivedDone = true;
+          receivedEnding = true;
+          return finishStream();
         }
         const text = msg.data;
         // Skip empty messages
@@ -389,6 +427,9 @@ export function stream(
           return;
         }
         try {
+          const ending = readStreamEnding(text);
+          receivedEnding ||= ending.ended;
+          reachedOutputLimit ||= ending.outputLimit;
           const chunk = parseSSE(text, runTools);
           if (chunk) {
             remainText += chunk;
@@ -398,7 +439,7 @@ export function stream(
         }
       },
       onclose() {
-        finish();
+        if (!receivedDone) finishStream();
       },
       onerror(e) {
         clearTimeout(requestTimeoutId);
@@ -557,9 +598,10 @@ export function streamWithThink(
   const fail = (error: unknown) => {
     if (finished) return;
     finished = true;
-    options.onError?.(
-      new Error(formatApiError(error)),
-    );
+    if (remainText) {
+      options.onUpdate?.(responseText + remainText, remainText);
+    }
+    options.onError?.(new Error(formatApiError(error)));
     clearTimeout(idleTimeoutId);
     controller.abort();
   };
@@ -574,6 +616,20 @@ export function streamWithThink(
     requestPayload: any,
     tools: any,
   ) {
+    let receivedDone = false;
+    let receivedEnding = false;
+    let reachedOutputLimit = false;
+
+    const finishStream = () => {
+      if (reachedOutputLimit) {
+        fail(new Error(Locale.ApiError.OutputLimit));
+      } else if (receivedEnding) {
+        finish();
+      } else if (!finished && !controller.signal.aborted) {
+        fail(new Error(Locale.ApiError.StreamInterrupted));
+      }
+    };
+
     const chatPayload = {
       method: "POST",
       body: JSON.stringify({
@@ -630,9 +686,12 @@ export function streamWithThink(
         }
       },
       onmessage(msg) {
+        if (finished || receivedDone) return;
         resetIdleTimeout();
-        if (msg.data === "[DONE]" || finished) {
-          return finish();
+        if (msg.data === "[DONE]") {
+          receivedDone = true;
+          receivedEnding = true;
+          return finishStream();
         }
         const text = msg.data;
         // Skip empty messages
@@ -640,6 +699,9 @@ export function streamWithThink(
           return;
         }
         try {
+          const ending = readStreamEnding(text);
+          receivedEnding ||= ending.ended;
+          reachedOutputLimit ||= ending.outputLimit;
           const chunk = parseSSE(text, runTools);
           // Skip if content is empty
           if (!chunk?.content || chunk.content.length === 0) {
@@ -699,7 +761,7 @@ export function streamWithThink(
         }
       },
       onclose() {
-        finish();
+        if (!receivedDone) finishStream();
       },
       onerror(e) {
         clearTimeout(requestTimeoutId);

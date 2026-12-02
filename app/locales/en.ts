@@ -959,6 +959,8 @@ const en: LocaleType = {
   },
 
   "ApiError": {
+    "OutputLimit": "The model reached its output limit. The partial response was kept.",
+    "StreamInterrupted": "The connection closed before the response finished. Any received text was kept.",
     "Timeout": "Request timed out. Retry or check the endpoint in Advanced Settings.",
     "Quota": "Provider quota is insufficient. Check balance, billing and usage limits.",
     "AccessCode": "Invalid site access code. Check your access code.",

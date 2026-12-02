@@ -938,6 +938,8 @@ const da: LocaleType = {
   },
 
   "ApiError": {
+    "OutputLimit": "Modellen nåede sin outputgrænse. Det delvise svar er bevaret.",
+    "StreamInterrupted": "Forbindelsen lukkede, før svaret var færdigt. Den modtagne tekst er bevaret.",
     "Timeout": "Anmodningen fik timeout. Prøv igen, eller kontrollér adressen i avancerede indstillinger.",
     "Quota": "Udbyderens kvote er utilstrækkelig. Kontrollér saldo, betaling og forbrugsgrænser.",
     "AccessCode": "Ugyldig adgangskode til webstedet. Kontrollér din adgangskode.",

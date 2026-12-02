@@ -982,6 +982,8 @@ const no: LocaleType = {
     "Detail": "Detaljar",
   },
   "ApiError": {
+    "OutputLimit": "Modellen nådde utdatagrensen. Det delvise svaret er beholdt.",
+    "StreamInterrupted": "Tilkoblingen ble lukket før svaret var ferdig. Mottatt tekst er beholdt.",
     "Timeout": "Førespurnaden fekk tidsavbrot. Prøv igjen, eller kontroller adressa i avanserte innstillingar.",
     "Quota": "Kvoten til tilbydaren er utilstrekkeleg. Kontroller saldo, betaling og bruksgrenser.",
     "AccessCode": "Ugyldig tilgangskode til nettstaden. Kontroller koden.",

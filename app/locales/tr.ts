@@ -978,6 +978,8 @@ const tr: LocaleType = {
     "Detail": "Ayrıntılar",
   },
   "ApiError": {
+    "OutputLimit": "Model çıktı sınırına ulaştı. Yanıtın üretilen kısmı korundu.",
+    "StreamInterrupted": "Yanıt tamamlanmadan bağlantı kapandı. Alınan metin korundu.",
     "Timeout": "İstek zaman aşımına uğradı. Yeniden deneyin veya gelişmiş ayarlarda adresi kontrol edin.",
     "Quota": "Sağlayıcı kotası yetersiz. Bakiye, ödeme durumu ve kullanım sınırlarını kontrol edin.",
     "AccessCode": "Site erişim kodu geçersiz. Kodunuzu kontrol edin.",
