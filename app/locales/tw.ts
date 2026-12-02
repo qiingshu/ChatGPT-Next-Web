@@ -955,6 +955,8 @@ const tw: SharedLocaleType = {
     "Detail": "詳情",
   },
   "ApiError": {
+    "OutputLimit": "模型已達輸出上限，已保留生成的內容。",
+    "StreamInterrupted": "連線在回覆完成前關閉，已保留收到的內容。",
     "Timeout": "請求逾時，請稍後重試，或在進階設定檢查介面位址。",
     "Quota": "服務商額度不足，請檢查帳戶餘額、付費狀態或用量限制。",
     "AccessCode": "存取碼無效，請檢查本站存取碼。",

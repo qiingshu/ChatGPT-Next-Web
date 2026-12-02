@@ -973,6 +973,8 @@ const cs: LocaleType = {
     "Detail": "Podrobnosti",
   },
   "ApiError": {
+    "OutputLimit": "Model dosáhl limitu výstupu. Částečná odpověď byla zachována.",
+    "StreamInterrupted": "Připojení se uzavřelo před dokončením odpovědi. Přijatý text byl zachován.",
     "Timeout": "Požadavek vypršel. Opakujte jej nebo zkontrolujte adresu v pokročilém nastavení.",
     "Quota": "Nedostatečná kvóta poskytovatele. Zkontrolujte zůstatek, platby a limity.",
     "AccessCode": "Neplatný přístupový kód webu. Zkontrolujte kód.",

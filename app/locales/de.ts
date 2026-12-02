@@ -992,6 +992,8 @@ const de: LocaleType = {
     "Detail": "Details",
   },
   "ApiError": {
+    "OutputLimit": "Das Modell hat sein Ausgabelimit erreicht. Die Teilantwort wurde beibehalten.",
+    "StreamInterrupted": "Die Verbindung wurde vor Abschluss der Antwort geschlossen. Der empfangene Text wurde beibehalten.",
     "Timeout": "Zeitüberschreitung. Erneut versuchen oder Schnittstelle in den erweiterten Einstellungen prüfen.",
     "Quota": "Anbieterkontingent unzureichend. Guthaben, Abrechnung und Nutzungslimits prüfen.",
     "AccessCode": "Ungültiger Zugangscode für diese Website. Bitte prüfen.",

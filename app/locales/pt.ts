@@ -969,6 +969,8 @@ const pt: LocaleType = {
     "Detail": "Detalhes",
   },
   "ApiError": {
+    "OutputLimit": "O modelo atingiu o limite de saída. A resposta parcial foi preservada.",
+    "StreamInterrupted": "A conexão foi encerrada antes de a resposta terminar. O texto recebido foi preservado.",
     "Timeout": "O pedido excedeu o tempo limite. Tente novamente ou verifique a interface nas definições avançadas.",
     "Quota": "Quota do fornecedor insuficiente. Verifique o saldo, a faturação e os limites.",
     "AccessCode": "Código de acesso ao site inválido. Verifique o código.",

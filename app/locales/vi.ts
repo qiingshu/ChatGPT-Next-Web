@@ -973,6 +973,8 @@ const vi: LocaleType = {
     "Detail": "Chi tiết",
   },
   "ApiError": {
+    "OutputLimit": "Mô hình đã đạt giới hạn đầu ra. Phần phản hồi đã tạo được giữ lại.",
+    "StreamInterrupted": "Kết nối đã đóng trước khi phản hồi hoàn tất. Văn bản đã nhận được giữ lại.",
     "Timeout": "Yêu cầu quá thời gian. Thử lại hoặc kiểm tra địa chỉ trong cài đặt nâng cao.",
     "Quota": "Hạn mức nhà cung cấp không đủ. Kiểm tra số dư, thanh toán và giới hạn sử dụng.",
     "AccessCode": "Mã truy cập trang không hợp lệ. Hãy kiểm tra mã.",
