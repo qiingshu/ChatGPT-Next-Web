@@ -18,7 +18,14 @@ function revision(value: string | null) {
 
 class IndexedDBStorage implements StateStorage {
   private writes = new Map<string, Promise<void>>();
-  private blocked = new Set<string>();
+  // A failed read is not evidence that a backend is empty. Route writes
+  // only to stores that were readable for this key until the next load.
+  private skipPrimary = new Set<string>();
+  private skipBackup = new Set<string>();
+
+  public degraded(name: string) {
+    return this.skipPrimary.has(name) || this.skipBackup.has(name);
+  }
   private clock = 0;
   private warned = false;
   private notify?: () => void;
@@ -42,27 +49,29 @@ class IndexedDBStorage implements StateStorage {
     await this.writes.get(name);
     let primary: string | null = null;
     let backup: string | null = null;
-    let failed = false;
+    if (typeof window === "undefined") return null;
+    let primaryFailed = false;
+    let backupFailed = false;
     try {
       primary = (await get<string>(name)) ?? null;
     } catch {
-      failed = true;
+      primaryFailed = true;
     }
     try {
-      backup = localStorage.getItem(name);
+      // A denied localStorage getter must not be mistaken for an empty key.
+      backup = window.localStorage.getItem(name);
     } catch {
-      failed = true;
+      backupFailed = true;
     }
     const a = revision(primary);
     const b = revision(backup);
     this.clock = Math.max(this.clock, a, b);
-    // Do not overwrite an unreadable store with initial empty state.
-    if (Math.max(a, b) < 0 && (failed || primary !== null || backup !== null)) {
-      this.blocked.add(name);
-      this.warn();
-      return null;
-    }
-    this.blocked.delete(name);
+    this.skipPrimary.delete(name);
+    this.skipBackup.delete(name);
+    if (primaryFailed || (primary !== null && a < 0)) this.skipPrimary.add(name);
+    if (backupFailed || (backup !== null && b < 0)) this.skipBackup.add(name);
+    if (this.skipPrimary.has(name) && this.skipBackup.has(name)) this.warn();
+    if (Math.max(a, b) < 0) return null;
     return b > a ? backup : primary;
   }
 
@@ -78,16 +87,25 @@ class IndexedDBStorage implements StateStorage {
   }
 
   private async writeItem(name: string, value: string): Promise<void> {
-    if (this.blocked.has(name) || !JSON.parse(value)?.state?._hasHydrated) return;
+    if (!JSON.parse(value)?.state?._hasHydrated) return;
     this.clock = Math.max(Date.now(), this.clock + 1);
     const snapshot = value.replace(/^\s*\{/, '{"savedAt":' + this.clock + ',');
-    try {
-      await set(name, snapshot);
-    } catch {
-      localStorage.setItem(name, snapshot);
-      if (localStorage.getItem(name) !== snapshot) this.warn();
+    let saved = false;
+    if (!this.skipPrimary.has(name)) {
+      try {
+        await set(name, snapshot);
+        saved = true;
+      } catch {
+        // Attempt the backup only if its initial read was safe.
+      }
+    }
+    if (!saved) {
+      if (this.skipBackup.has(name)) return this.warn();
+      window.localStorage.setItem(name, snapshot);
+      if (window.localStorage.getItem(name) !== snapshot) this.warn();
       return;
     }
+    if (this.skipBackup.has(name)) return;
     // Remove only superseded backups, never a newer write from another tab.
     try {
       const backup = localStorage.getItem(name);
@@ -99,7 +117,8 @@ class IndexedDBStorage implements StateStorage {
 
   public async removeItem(name: string): Promise<void> {
     await this.writes.get(name);
-    this.blocked.delete(name);
+    this.skipPrimary.delete(name);
+    this.skipBackup.delete(name);
     try {
       await del(name);
       localStorage.removeItem(name);
@@ -110,7 +129,8 @@ class IndexedDBStorage implements StateStorage {
 
   public async clear(): Promise<void> {
     await this.flush();
-    this.blocked.clear();
+    this.skipPrimary.clear();
+    this.skipBackup.clear();
     try {
       await clear();
       localStorage.clear();

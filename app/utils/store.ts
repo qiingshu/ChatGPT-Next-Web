@@ -34,11 +34,28 @@ export function createPersistStore<T extends object, M>(
   ) => M,
   persistOptions: SecondParam<typeof persist<T & M & MakeUpdater<T>>>,
 ) {
-  persistOptions.storage = createJSONStorage(() => indexedDBStorage);
+  let restoring = false;
+  persistOptions.storage = createJSONStorage(() => ({
+    getItem: (key) => indexedDBStorage.getItem(key),
+    removeItem: (key) => indexedDBStorage.removeItem(key),
+    setItem: (key, value) => {
+      // Hydrating an empty fallback must not give it a newer timestamp
+      // than a temporarily inaccessible conversation.
+      if (restoring && indexedDBStorage.degraded(key)) return;
+      return indexedDBStorage.setItem(key, value);
+    },
+  }));
   const oldOonRehydrateStorage = persistOptions?.onRehydrateStorage;
   persistOptions.onRehydrateStorage = (state) => {
+    restoring = true;
     oldOonRehydrateStorage?.(state);
-    return () => state.setHasHydrated(true);
+    return () => {
+      try {
+        state.setHasHydrated(true);
+      } finally {
+        restoring = false;
+      }
+    };
   };
 
   return create(
