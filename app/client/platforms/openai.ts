@@ -1,3 +1,4 @@
+import { GPT6_CHAT_MODELS } from "@/app/constant";
 "use client";
 // azure and openai, using same models. so using same LLMApi.
 import {
@@ -250,7 +251,8 @@ export class ChatGPTApi implements LLMApi {
       }
     }
 
-    if (!isDalle3 && options.config.model === "gpt-5.4-mini") {
+    const isMini = options.config.model === "gpt-5.4-mini";
+    if (!isDalle3 && (isMini || GPT6_CHAT_MODELS.includes(options.config.model))) {
       const payload = requestPayload as Partial<RequestPayload>;
       delete payload.temperature;
       delete payload.top_p;
@@ -258,7 +260,7 @@ export class ChatGPTApi implements LLMApi {
       delete payload.frequency_penalty;
       delete payload.max_tokens;
       payload.max_completion_tokens = modelConfig.max_tokens;
-      payload.reasoning_effort = "none";
+      if (isMini) payload.reasoning_effort = "none";
     }
 
     const shouldStream = !isDalle3 && !!options.config.stream;

@@ -1,5 +1,5 @@
 import {
-  ServiceProvider, ApiPath, OPENAI_BASE_URL, GEMINI_BASE_URL,
+  GPT6_CHAT_MODELS, ServiceProvider, ApiPath, OPENAI_BASE_URL, GEMINI_BASE_URL,
   DEEPSEEK_BASE_URL, ANTHROPIC_BASE_URL, MISTRAL_BASE_URL, XAI_BASE_URL,
   CHATGLM_BASE_URL, SILICONFLOW_BASE_URL,
 } from "../constant";
@@ -9,7 +9,7 @@ export const PROVIDER_PRESETS = {
   [ServiceProvider.OpenAI]: {
     label: "OpenAI", model: "gpt-5.4-mini", keyField: "openaiApiKey",
     urlField: "openaiUrl", route: ApiPath.OpenAI, officialUrl: OPENAI_BASE_URL,
-    models: ["gpt-5.4-mini"],
+    models: ["gpt-5.4-mini", ...GPT6_CHAT_MODELS],
   },
   [ServiceProvider.Google]: {
     label: "Gemini", model: "gemini-3.5-flash-lite", keyField: "googleApiKey",

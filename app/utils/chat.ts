@@ -48,23 +48,33 @@ export async function compressImage(file: Blob, maxSize: number): Promise<string
   const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
   let width = Math.max(1, Math.round(image.naturalWidth * scale));
   let height = Math.max(1, Math.round(image.naturalHeight * scale));
-  let quality = 0.9;
+  // The budget applies to the binary file, not the base64 string.
+  const fits = (url: string) => {
+    if (url === "data:,") throw new Error("Could not encode image");
+    const padding = url.endsWith("==") ? 2 : url.endsWith("=") ? 1 : 0;
+    return ((url.length - url.indexOf(",") - 1) / 4) * 3 - padding <= maxSize;
+  };
 
-  while (true) {
+  const preferPng = file.type === "image/png" || /\.png$/i.test(filename);
+  for (let pass = 0; ; pass++) {
     canvas.width = width;
     canvas.height = height;
     context.drawImage(image, 0, 0, width, height);
-    const dataUrl = canvas.toDataURL("image/jpeg", quality);
-    if (dataUrl === "data:,") throw new Error("Could not encode image");
-    if (dataUrl.length <= maxSize) return dataUrl;
-
-    if (quality > 0.5) {
-      quality -= 0.1;
-    } else {
-      if (width === 1 && height === 1) throw new Error("Image exceeds size limit");
-      width = Math.max(1, Math.floor(width * 0.9));
-      height = Math.max(1, Math.floor(height * 0.9));
+    if (preferPng && pass === 0) {
+      const png = canvas.toDataURL("image/png");
+      if (fits(png)) return png;
     }
+    // Avoid black backgrounds when flattening transparent screenshots.
+    context.globalCompositeOperation = "destination-over";
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, width, height);
+    for (const quality of [0.92, 0.84, 0.76, 0.68]) {
+      const jpeg = canvas.toDataURL("image/jpeg", quality);
+      if (fits(jpeg)) return jpeg;
+    }
+    if (width === 1 && height === 1) throw new Error("Image exceeds size limit");
+    width = Math.max(1, Math.floor(width * 0.85));
+    height = Math.max(1, Math.floor(height * 0.85));
   }
 }
 

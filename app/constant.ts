@@ -472,7 +472,10 @@ export const DEFAULT_TTS_VOICES = [
   "shimmer",
 ];
 
+export const GPT6_CHAT_MODELS: readonly string[] = ["gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra"];
+
 export const VISION_MODEL_REGEXES = [
+  ...GPT6_CHAT_MODELS.map((id) => new RegExp("^" + id.replace(".", "\\.") + "$")),
   /^gpt-5\.4-mini$/,
   /^gemini-(?:3\.5-flash-lite|3\.6-flash)$/,
   /^claude-(?:haiku|sonnet)-5-5$/,
@@ -502,6 +505,7 @@ export const EXCLUDE_VISION_MODEL_REGEXES = [/claude-3-5-haiku-20241022/];
 
 const openaiModels = [
   "gpt-5.4-mini",
+  ...GPT6_CHAT_MODELS,
   // As of July 2024, gpt-4o-mini should be used in place of gpt-3.5-turbo,
   // as it is cheaper, more capable, multimodal, and just as fast. gpt-3.5-turbo is still available for use in the API.
   "gpt-3.5-turbo",
