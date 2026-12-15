@@ -1,10 +1,10 @@
-import { GPT6_CHAT_MODELS } from "@/app/constant";
 "use client";
 // azure and openai, using same models. so using same LLMApi.
 import {
   ApiPath,
   OPENAI_BASE_URL,
   DEFAULT_MODELS,
+  GPT6_CHAT_MODELS,
   OpenaiPath,
   Azure,
   REQUEST_TIMEOUT_MS,
