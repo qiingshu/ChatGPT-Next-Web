@@ -24,7 +24,7 @@ describe("official provider presets", () => {
     expect(getProviderPreset(ServiceProvider.Azure)).toBeUndefined();
   });
   test.each([
-    "gpt-5.4-mini", "gemini-3.5-flash-lite", "claude-haiku-5-5",
+    "gpt-5.4-mini", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra", "gemini-3.5-flash-lite", "claude-haiku-5-5",
     "glm-5.3-flash", "Qwen/Qwen3.5-4B", "Qwen/Qwen3.5-35B-A3B",
   ])("preserves image inputs for %s", (model) => {
     expect(VISION_MODEL_REGEXES.some((regex) => regex.test(model))).toBe(true);

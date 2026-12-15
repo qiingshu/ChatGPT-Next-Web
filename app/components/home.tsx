@@ -24,6 +24,8 @@ import {
 } from "react-router-dom";
 import { SideBar } from "./sidebar";
 import { useAppConfig } from "../store/config";
+import { indexedDBStorage } from "../utils/indexedDB-storage";
+import { showToast } from "./ui-lib";
 import { AuthPage } from "./auth";
 import { getClientConfig } from "../config/client";
 import { type ClientApi, getClientApi } from "../client/api";
@@ -236,6 +238,14 @@ export function useLoadData() {
 }
 
 export function Home() {
+  useEffect(() => indexedDBStorage.onFailure(() => {
+    showToast(
+      getLang().startsWith("zh") || getLang() === "cn"
+        ? "本地存储异常，最新对话或设置可能未保存。请先复制重要内容，再检查浏览器存储空间。"
+        : "Storage unavailable. Recent chats or settings may not be saved. Copy important content before checking browser storage.",
+      undefined, 9000,
+    );
+  }), []);
   useSwitchTheme();
   useLoadData();
   useHtmlLang();

@@ -1525,7 +1525,7 @@ function ChatContent() {
       // Decode one photo at a time to limit memory use on mobile browsers.
       for (const file of files.slice(0, remaining)) {
         try {
-          previews.push(await compressImage(file, 256 * 1024));
+          previews.push(await compressImage(file, 512 * 1024));
         } catch {
           failed = true;
         }
