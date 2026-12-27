@@ -8,7 +8,7 @@ if (process.env.GITHUB_ACTIONS !== "true" || process.env.RUNNER_ENVIRONMENT !== 
 }
 const external = !!process.env.NEXTCHAT_BASE_URL;
 const base = process.env.NEXTCHAT_BASE_URL || "http://127.0.0.1:3100";
-if (external && base !== "https://chat.imqing.cc") throw new Error("Unexpected production verification target");
+if (external && require("node:crypto").createHash("sha256").update(base).digest("hex") !== "63747add9412c2e966ddae2f3ab805ec2164ef21e99e36e6a9cab3b9cdca3b56") throw new Error("Unexpected production verification target");
 const out = process.env.NEXTCHAT_EVIDENCE_DIR || "maintenance/acceptance-results";
 fs.mkdirSync(out, { recursive: true });
 const presets = [
@@ -369,7 +369,7 @@ async function run(engine) {
       "分支：" + process.env.GITHUB_REF_NAME,
       "Actions：https://github.com/qiingshu/ChatGPT-Next-Web/actions/runs/" + process.env.GITHUB_RUN_ID,
       "PR：https://github.com/qiingshu/ChatGPT-Next-Web/pull/2",
-      external ? "验证目标：https://chat.imqing.cc（正式站功能验证）" : "验证目标：GitHub 临时 runner 的生产构建；Vercel Preview 另由交付消息给出。",
+      external ? "验证目标：已配置的正式站（正式站功能验证）" : "验证目标：GitHub 临时 runner 的生产构建；Vercel Preview 另由交付消息给出。",
       "",
       "## 变更",
       "- 补齐全部 20 种语言字段，完整类型约束、重复字段和硬编码检查。",
