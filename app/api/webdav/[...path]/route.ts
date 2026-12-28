@@ -41,7 +41,10 @@ async function handle(
 
       return (
         normalizedEndpoint &&
-        normalizedEndpoint.hostname === normalizedAllowedEndpoint?.hostname &&
+        normalizedAllowedEndpoint &&
+        normalizedEndpoint.protocol === normalizedAllowedEndpoint.protocol &&
+        normalizedEndpoint.port === normalizedAllowedEndpoint.port &&
+        normalizedEndpoint.hostname === normalizedAllowedEndpoint.hostname &&
         normalizedEndpoint.pathname.startsWith(
           normalizedAllowedEndpoint.pathname,
         )
